@@ -3,10 +3,10 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/program_provider.dart';
 import '../providers/user_provider.dart';
-import '../config/theme.dart';
 import '../config/routes.dart';
-import '../widgets/announcement_card.dart';
-import '../widgets/bottom_nav_bar.dart';
+import '../models/user.dart';
+import '../widgets/programs_section.dart';
+import '../widgets/announcements_section.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,25 +15,41 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  int _currentNavIndex = 0;
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _fadeAnimation;
+  int _currentIndex = 0;
 
-  void _handleNavigation(int index) {
-    if (index == _currentNavIndex) return;
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+    _controller.forward();
+  }
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onNavTap(int index) {
+    setState(() => _currentIndex = index);
     switch (index) {
-      case 0: // Home - already here
-        break;
-      case 1: // Programs
+      case 1:
         Navigator.pushNamed(context, AppRoutes.programListing);
         break;
-      case 2: // Learning
-      // TODO: Navigate to learning screen
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Learning section coming soon!')),
-        );
+      case 2:
+        if (AppRoutes.learning != null) {
+          Navigator.pushNamed(context, AppRoutes.learning!);
+        }
         break;
-      case 3: // Profile
+      case 3:
         Navigator.pushNamed(context, AppRoutes.profile);
         break;
     }
@@ -45,234 +61,189 @@ class _HomeScreenState extends State<HomeScreen> {
     final programProvider = Provider.of<ProgramProvider>(context);
     final userProvider = Provider.of<UserProvider>(context);
     final user = authProvider.currentUser!;
-
     final featuredPrograms = programProvider.featuredPrograms;
     final announcements = userProvider.getRecentAnnouncements();
 
     return Scaffold(
+      drawer: _buildDrawer(context, user),
       appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          'X-celerate',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF005080),
+          ),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () {
-              // TODO: Show notifications
-            },
+            icon: const Icon(Icons.search, color: Colors.black54),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: const Icon(Icons.notifications_none, color: Colors.black54),
+            onPressed: () {},
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 12.0),
+            child: CircleAvatar(
+              backgroundColor: Colors.grey.shade300,
+              child: const Icon(Icons.person, color: Colors.black54),
+            ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Greeting
-            Text(
-              'Hello, ${user.displayName.split(' ')[0]}! 👋',
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textDark,
-              ),
-            ),
-            const SizedBox(height: 5),
-            const Text(
-              'Ready to explore new opportunities?',
-              style: TextStyle(
-                fontSize: 14,
-                color: AppTheme.textMedium,
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Featured Program Card
-            if (featuredPrograms.isNotEmpty)
-              Container(
-                decoration: BoxDecoration(
-                  gradient: AppTheme.primaryGradient,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.programDetails,
-                        arguments: featuredPrograms.first.id,
-                      );
-                    },
-                    borderRadius: BorderRadius.circular(15),
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            '🚀 Featured: AI Marketing Internship',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            '4-week virtual internship starting Oct 15',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.white,
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 8,
-                            children: [
-                              _buildBadge('Marketing'),
-                              _buildBadge('Remote'),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-            const SizedBox(height: 25),
-
-            // Recent Announcements Section
-            const Row(
-              children: [
-                Icon(
-                  Icons.campaign,
-                  size: 20,
-                  color: AppTheme.textDark,
-                ),
-                SizedBox(width: 8),
-                Text(
-                  'Recent Announcements',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textDark,
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-
-            // Announcements List
-            ...announcements.map((announcement) => AnnouncementCard(
-              announcement: announcement,
-            )),
-
-            const SizedBox(height: 20),
-
-            // Quick Actions
-            const Text(
-              'Quick Actions',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textDark,
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            Row(
-              children: [
-                Expanded(
-                  child: _buildQuickAction(
-                    icon: Icons.search,
-                    label: 'Browse Programs',
-                    onTap: () {
-                      Navigator.pushNamed(context, AppRoutes.programListing);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildQuickAction(
-                    icon: Icons.person,
-                    label: 'My Profile',
-                    onTap: () {
-                      Navigator.pushNamed(context, AppRoutes.profile);
-                    },
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 80), // Space for bottom nav
-          ],
-        ),
-      ),
-      bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: _currentNavIndex,
-        onTap: _handleNavigation,
-      ),
-    );
-  }
-
-  Widget _buildBadge(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.3),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 11,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuickAction({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
+      body: Container(
+        color: const Color(0xFFF5F7FA),
+        child: FadeTransition(
+          opacity: _fadeAnimation,
+          child: ListView(
+            padding: const EdgeInsets.all(20),
             children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryPurple.withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  icon,
-                  color: AppTheme.primaryPurple,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(height: 10),
               Text(
-                label,
-                textAlign: TextAlign.center,
+                'Hi ${user.displayName.split(' ')[0]} 👋',
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 22,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textDark,
+                  color: Colors.black87,
                 ),
               ),
+              const SizedBox(height: 6),
+              const Text(
+                'Accelerate your career with internships!',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.black54,
+                ),
+              ),
+              const SizedBox(height: 20),
+              _sectionContainer(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _sectionHeader('🌟 Recommended Programs', onViewAll: () {
+                      Navigator.pushNamed(context, AppRoutes.programListing);
+                    }),
+                    ProgramsSection(
+                      programs: featuredPrograms,
+                      onTap: () => Navigator.pushNamed(
+                          context, AppRoutes.programListing),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              _sectionContainer(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _sectionHeader('📢 Announcements & Updates'),
+                    AnnouncementsSection(announcements: announcements),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 100),
             ],
           ),
         ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.pushNamed(context, AppRoutes.programListing),
+        label: const Text('New Internship'),
+        icon: const Icon(Icons.add_to_photos_rounded),
+        backgroundColor: const Color(0xFF005080),
+        foregroundColor: Colors.white,
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: _onNavTap,
+        selectedItemColor: const Color(0xFF005080),
+        unselectedItemColor: Colors.grey,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.school), label: 'Programs'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.menu_book), label: 'Learning'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionHeader(String title, {VoidCallback? onViewAll}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(title,
+            style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87)),
+        if (onViewAll != null)
+          TextButton(
+            onPressed: onViewAll,
+            child: const Text('View All',
+                style: TextStyle(color: Color(0xFF005080))),
+          ),
+      ],
+    );
+  }
+
+  Widget _sectionContainer({required Widget child}) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  Widget _buildDrawer(BuildContext context, User user) {
+    return Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          DrawerHeader(
+            decoration: const BoxDecoration(color: Color(0xFF005080)),
+            child: Text('Welcome, ${user.displayName.split(' ')[0]}',
+                style: const TextStyle(color: Colors.white, fontSize: 18)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.home),
+            title: const Text('Home'),
+            onTap: () => Navigator.pop(context),
+          ),
+          ListTile(
+            leading: const Icon(Icons.school),
+            title: const Text('Programs'),
+            onTap: () => Navigator.pushNamed(context, AppRoutes.programListing),
+          ),
+          ListTile(
+            leading: const Icon(Icons.menu_book),
+            title: const Text('Learning'),
+            onTap: () {
+              if (AppRoutes.learning != null) {
+                Navigator.pushNamed(context, AppRoutes.learning!);
+              }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.person),
+            title: const Text('Profile'),
+            onTap: () => Navigator.pushNamed(context, AppRoutes.profile),
+          ),
+        ],
       ),
     );
   }

@@ -23,8 +23,7 @@ class _ProgramDetailsScreenState extends State<ProgramDetailsScreen> {
     super.didChangeDependencies();
     final programId = ModalRoute.of(context)!.settings.arguments as String;
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final programProvider =
-        Provider.of<ProgramProvider>(context, listen: false);
+    final programProvider = Provider.of<ProgramProvider>(context, listen: false);
 
     _isRegistered = programProvider.isUserRegistered(
       authProvider.currentUser!.id,
@@ -34,8 +33,7 @@ class _ProgramDetailsScreenState extends State<ProgramDetailsScreen> {
 
   Future<void> _handleRegistration(String programId) async {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final programProvider =
-        Provider.of<ProgramProvider>(context, listen: false);
+    final programProvider = Provider.of<ProgramProvider>(context, listen: false);
 
     setState(() => _isRegistering = true);
 
@@ -149,62 +147,23 @@ class _ProgramDetailsScreenState extends State<ProgramDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            //Program Banner Section
+            // Hero Image
             Container(
               width: double.infinity,
-              height: 160,
+              height: 150,
               margin: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color:
-                        const Color.fromARGB(255, 9, 27, 78).withOpacity(0.30),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-                image: const DecorationImage(
-                  image: AssetImage('assets/images/social_media_banner.jpg'),
-                  fit: BoxFit.cover,
-                ),
+                gradient: AppTheme.primaryGradient,
+                borderRadius: BorderRadius.circular(15),
               ),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [
-                      const Color.fromARGB(255, 43, 53, 194).withOpacity(0.6),
-                      const Color.fromARGB(0, 52, 64, 177),
-                    ],
+              child: const Center(
+                child: Text(
+                  'Program Banner',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
                   ),
-                ),
-                padding: const EdgeInsets.all(20),
-                alignment: Alignment.bottomLeft,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text(
-                      'Program Details',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    SizedBox(height: 6),
-                    Text(
-                      'Boost your digital skills & grow your marketing experience',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ),
@@ -270,60 +229,29 @@ class _ProgramDetailsScreenState extends State<ProgramDetailsScreen> {
                   _buildSection(
                     icon: Icons.psychology,
                     title: 'SKILLS YOU\'LL GAIN',
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: program.skills.map((skill) {
-                            return AnimatedContainer(
-                              duration: const Duration(milliseconds: 250),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 10),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                gradient: LinearGradient(
-                                  colors: [
-                                    const Color(0xFF4FC3F7).withOpacity(0.9),
-                                    const Color.fromARGB(255, 137, 106, 247)
-                                        .withOpacity(0.9),
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFF0288D1)
-                                        .withOpacity(0.25),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.star,
-                                      color: Colors.white, size: 16),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    skill,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
-                                      letterSpacing: 0.3,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: program.skills.map((skill) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE8EAF6),
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Text(
+                            skill,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF5C6BC0),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                     ),
                   ),
 
@@ -334,36 +262,32 @@ class _ProgramDetailsScreenState extends State<ProgramDetailsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: [
-                            if (program.rewards.badge)
-                              _buildRewardCard(
-                                icon: Icons.military_tech,
-                                color: const Color(0xFFFFD54F),
-                                title: 'Digital Badge',
-                                description:
-                                    'Show off your verified achievement',
-                              ),
-                            _buildRewardCard(
-                              icon: Icons.star,
-                              color: const Color(0xFF4FC3F7),
-                              title: '${program.rewards.points} Points',
-                              description:
-                                  'Earn micro-scholarship points for your effort',
+                        if (program.rewards.badge)
+                          const Text(
+                            '• Digital badge upon completion',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: AppTheme.textDark,
+                              height: 1.6,
                             ),
-                            if (program.rewards.certificate)
-                              _buildRewardCard(
-                                icon: Icons.workspace_premium,
-                                color: const Color(0xFF81C784),
-                                title: 'Certificate',
-                                description:
-                                    'Receive a professional certificate on completion',
-                              ),
-                          ],
+                          ),
+                        Text(
+                          '• ${program.rewards.points} micro-scholarship points',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: AppTheme.textDark,
+                            height: 1.6,
+                          ),
                         ),
+                        if (program.rewards.certificate)
+                          const Text(
+                            '• Certificate of completion',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: AppTheme.textDark,
+                              height: 1.6,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -425,7 +349,7 @@ class _ProgramDetailsScreenState extends State<ProgramDetailsScreen> {
                         children: [
                           const Icon(
                             Icons.check_circle,
-                            color: Color.fromARGB(255, 71, 201, 76),
+                            color: Color(0xFF4CAF50),
                           ),
                           const SizedBox(width: 12),
                           const Expanded(
@@ -506,59 +430,4 @@ class _ProgramDetailsScreenState extends State<ProgramDetailsScreen> {
       ),
     );
   }
-}
-
-Widget _buildRewardCard({
-  required IconData icon,
-  required Color color,
-  required String title,
-  required String description,
-}) {
-  return Container(
-    width: 160,
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: [
-        BoxShadow(
-          color: color.withOpacity(0.25),
-          blurRadius: 8,
-          offset: const Offset(0, 4),
-        ),
-      ],
-      border: Border.all(color: color.withOpacity(0.3)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: color, size: 24),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          title,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.bold,
-            fontSize: 15,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          description,
-          style: const TextStyle(
-            color: AppTheme.textDark,
-            fontSize: 12,
-            height: 1.4,
-          ),
-        ),
-      ],
-    ),
-  );
 }
